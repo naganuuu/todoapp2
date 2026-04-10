@@ -15,10 +15,20 @@ export default function TodoApp() {
   const [input, setInput] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
   const inputRef = useRef<HTMLInputElement>(null);
+  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
+    try {
+      const saved = localStorage.getItem("todos");
+      if (saved) setTodos(JSON.parse(saved));
+    } catch {}
+    setMounted(true);
     inputRef.current?.focus();
   }, []);
+
+  useEffect(() => {
+    if (mounted) localStorage.setItem("todos", JSON.stringify(todos));
+  }, [todos, mounted]);
 
   const addTodo = () => {
     const text = input.trim();
